@@ -1,0 +1,140 @@
+[
+  {
+    "id": "parent-condition",
+    "source": "battery.md",
+    "question": "B70备用电池额定功率及使用条件",
+    "terms": [
+      "备用模式",
+      "70kW"
+    ],
+    "page": 0
+  },
+  {
+    "id": "md-table-7",
+    "source": "battery.md",
+    "question": "B007 额定功率",
+    "terms": [
+      "B007",
+      "额定功率",
+      "77"
+    ],
+    "page": 0
+  },
+  {
+    "id": "md-table-27",
+    "source": "battery.md",
+    "question": "B027 额定功率",
+    "terms": [
+      "B027",
+      "额定功率",
+      "97"
+    ],
+    "page": 0
+  },
+  {
+    "id": "md-table-57",
+    "source": "battery.md",
+    "question": "B057 额定功率",
+    "terms": [
+      "B057",
+      "额定功率",
+      "127"
+    ],
+    "page": 0
+  },
+  {
+    "id": "md-table-80",
+    "source": "battery.md",
+    "question": "B080 额定功率",
+    "terms": [
+      "B080",
+      "额定功率",
+      "150"
+    ],
+    "page": 0
+  },
+  {
+    "id": "docx-table-3",
+    "source": "pump.docx",
+    "question": "P003 流量",
+    "terms": [
+      "P003",
+      "流量",
+      "103"
+    ],
+    "page": 0
+  },
+  {
+    "id": "docx-table-25",
+    "source": "pump.docx",
+    "question": "P025 流量",
+    "terms": [
+      "P025",
+      "流量",
+      "125"
+    ],
+    "page": 0
+  },
+  {
+    "id": "docx-table-57",
+    "source": "pump.docx",
+    "question": "P057 流量",
+    "terms": [
+      "P057",
+      "流量",
+      "157"
+    ],
+    "page": 0
+  },
+  {
+    "id": "pdf-cn",
+    "source": "normal-cn.pdf",
+    "question": "T45 报警温度",
+    "terms": [
+      "T45",
+      "45"
+    ],
+    "page": 1
+  },
+  {
+    "id": "two-column",
+    "source": "two-column.pdf",
+    "question": "battery rated power",
+    "terms": [
+      "battery",
+      "70"
+    ],
+    "page": 1
+  },
+  {
+    "id": "pdf-table",
+    "source": "table.pdf",
+    "question": "S027 rated power",
+    "terms": [
+      "S027",
+      "Rated power",
+      "127"
+    ],
+    "page": 1
+  },
+  {
+    "id": "scanned-power",
+    "source": "scanned.pdf",
+    "question": "B70 rated power",
+    "terms": [
+      "70",
+      "kW"
+    ],
+    "page": 1
+  },
+  {
+    "id": "mixed-ocr",
+    "source": "mixed.pdf",
+    "question": "emergency shutdown temperature",
+    "terms": [
+      "45",
+      "shutdown"
+    ],
+    "page": 2
+  }
+]

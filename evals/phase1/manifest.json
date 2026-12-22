@@ -1,0 +1,12 @@
+{
+  "kind": "public-synthetic-engineering-acceptance",
+  "cases": 100,
+  "dev": 50,
+  "test": 50,
+  "topic_groups": 20,
+  "limitations": [
+    "共享问题模板，不能代表真实业务分布。",
+    "参考答案为助手编写的合成材料，业务适用性需人工复核。",
+    "权限撤销、组织隔离和版本切换在服务回归中单独验证。"
+  ]
+}

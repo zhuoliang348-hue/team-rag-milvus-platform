@@ -1,0 +1,10 @@
+{"id":"milvus-role","question":"Milvus 在这个项目中负责什么？","relevant_sources":["sample_knowledge.md"],"relevant_texts":["存储"],"answer_keywords":["向量"],"tags":["fact"]}
+{"id":"embedding","question":"本地 Embedding 需要云端 API Key 吗？","relevant_sources":["sample_knowledge.md"],"relevant_texts":["不需要"],"answer_keywords":["不需要"],"tags":["fact"]}
+{"id":"followup","question":"那它使用什么相似度指标？","history":[{"role":"user","content":"这个项目如何使用 Milvus 检索向量？"},{"role":"assistant","content":"使用 Milvus 检索本地文档的向量。"}],"relevant_sources":["sample_knowledge.md"],"relevant_texts":["COSINE"],"query_keywords":["Milvus"],"answer_keywords":["COSINE"],"tags":["followup"]}
+{"id":"no-answer","question":"项目作者最喜欢的早餐是什么？","relevant_sources":[],"answer_keywords":["没有"],"tags":["no_answer"]}
+{"id":"embedding-size","question":"这个项目的 Embedding 向量有多少维？","relevant_sources":["sample_knowledge.md"],"relevant_texts":["512"],"answer_keywords":["512"],"tags":["fact"]}
+{"id":"embedding-name","question":"项目使用的 BGE Embedding 模型名称是什么？","relevant_sources":["sample_knowledge.md"],"relevant_texts":["bge-small-zh-v1.5"],"answer_keywords":["bge-small-zh-v1.5"],"tags":["keyword"]}
+{"id":"milvus-port","question":"Milvus 的客户端连接端口是多少？","relevant_sources":["sample_knowledge.md"],"relevant_texts":["19530"],"answer_keywords":["19530"],"tags":["fact"]}
+{"id":"rag-process","question":"RAG 如何利用文档片段生成回答？","relevant_sources":["sample_knowledge.md"],"relevant_texts":["提示词"],"answer_keywords":["检索","语言模型"],"tags":["semantic"]}
+{"id":"followup-api","question":"那回答环节需要 Key 吗？","history":[{"role":"user","content":"这个项目的本地 Embedding 需要 API Key 吗？"},{"role":"assistant","content":"本地 Embedding 不需要云端 API Key。"}],"relevant_sources":["sample_knowledge.md"],"relevant_texts":["LLM_API_KEY"],"query_keywords":["Embedding","回答"],"answer_keywords":["需要"],"tags":["followup"]}
+{"id":"no-answer-price","question":"项目提供的付费服务每年收费多少人民币？","relevant_sources":[],"answer_keywords":["没有"],"tags":["no_answer"]}

@@ -1,0 +1,19 @@
+FROM python:3.12-slim-bookworm
+ARG INSTALL_DOCLING=0
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt requirements-service.txt ./
+RUN pip install 'torch>=2.6,<3' --index-url https://download.pytorch.org/whl/cpu \
+    && pip install -r requirements-service.txt && pip freeze > /app/runtime-requirements.txt
+COPY . .
+RUN if [ "$INSTALL_DOCLING" = "1" ]; then \
+      pip install 'torchvision>=0.21,<1' --index-url https://download.pytorch.org/whl/cpu \
+      && python scripts/setup_parser.py --venv /opt/docling; fi
+RUN groupadd --gid 10001 rag && useradd --uid 10001 --gid 10001 --create-home rag \
+    && mkdir -p /app/.service/files /home/rag/.cache/huggingface \
+    && chown -R rag:rag /app /home/rag
+USER rag
+EXPOSE 8000 8502
+CMD ["uvicorn", "rag_service.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

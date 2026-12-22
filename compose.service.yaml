@@ -1,0 +1,129 @@
+name: rag-team
+x-runtime: &runtime
+  SERVICE_ENV: production
+  SERVICE_DATABASE_URL: ""
+  SERVICE_DB_HOST: postgres
+  SERVICE_DB_USER: rag_service
+  SERVICE_DB_NAME: rag_service
+  SERVICE_DB_PASSWORD: ${SERVICE_POSTGRES_PASSWORD:?Set SERVICE_POSTGRES_PASSWORD in .service.env}
+  SERVICE_STORAGE: /app/.service/files
+  SERVICE_COLLECTION: ${SERVICE_COLLECTION:-rag_secure_v1}
+  SERVICE_INDEX_PROFILE: ${SERVICE_INDEX_PROFILE:-legacy}
+  RAG_PARSER_BACKEND: ${RAG_PARSER_BACKEND:-basic}
+  RAG_OCR: ${RAG_OCR:-auto}
+  RAG_CHILD_TOKENS: ${RAG_CHILD_TOKENS:-220}
+  RAG_PARENT_TOKENS: ${RAG_PARENT_TOKENS:-700}
+  RAG_PARENT_CONTEXT_CHARS: ${RAG_PARENT_CONTEXT_CHARS:-4000}
+  RAG_EVIDENCE_TOKENS: ${RAG_EVIDENCE_TOKENS:-768}
+  SERVICE_CHAT_EXECUTION: ${SERVICE_CHAT_EXECUTION:-worker}
+  SERVICE_CHAT_CONCURRENCY: ${SERVICE_CHAT_CONCURRENCY:-4}
+  SERVICE_CHAT_QUEUE_LIMIT: ${SERVICE_CHAT_QUEUE_LIMIT:-100}
+  SERVICE_SYNC_ROOTS: /app/imports
+  RAG_PARSER_PYTHON: /opt/docling/bin/python
+  RAG_PARSER_OFFLINE: ${RAG_PARSER_OFFLINE:-0}
+  RAG_PARSER_MAX_JOBS: ${RAG_PARSER_MAX_JOBS:-20}
+  RAG_PARSER_MAX_RSS_MB: ${RAG_PARSER_MAX_RSS_MB:-2200}
+  RAG_INGEST_CACHE: ${RAG_INGEST_CACHE:-1}
+  TIKTOKEN_CACHE_DIR: /app/.service/models/tiktoken
+  SERVICE_ALLOWED_HOSTS: ${SERVICE_ALLOWED_HOSTS:-localhost,127.0.0.1,api}
+  SERVICE_API_URL: http://api:8000
+  MILVUS_URI: ${SERVICE_MILVUS_URI:-http://host.docker.internal:19530}
+  HF_HOME: /home/rag/.cache/huggingface
+  OMP_NUM_THREADS: "2"
+  MKL_NUM_THREADS: "2"
+x-app: &application
+  build:
+    context: .
+    dockerfile: Dockerfile.service
+    args:
+      INSTALL_DOCLING: ${INSTALL_DOCLING:-0}
+  image: rag-team-service:local
+  env_file: [.env]
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  volumes: ["service-files:/app/.service", "model-cache:/home/rag/.cache/huggingface", "./docs:/app/imports:ro"]
+  restart: unless-stopped
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${SERVICE_POSTGRES_ADMIN_PASSWORD:?Set SERVICE_POSTGRES_ADMIN_PASSWORD in .service.env}
+      SERVICE_POSTGRES_PASSWORD: ${SERVICE_POSTGRES_PASSWORD:?Set SERVICE_POSTGRES_PASSWORD}
+    volumes:
+      - service-database:/var/lib/postgresql/data
+      - ./deploy/init-postgres.sh:/docker-entrypoint-initdb.d/10-rag.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  db-init:
+    <<: *application
+    environment:
+      <<: *runtime
+      LLM_API_KEY: ""
+    command: ["python", "service_manage.py", "init"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+  api:
+    <<: *application
+    environment: *runtime
+    mem_limit: ${SERVICE_API_MEMORY:-3g}
+    ports: ["127.0.0.1:${SERVICE_API_PORT:-8000}:8000"]
+    depends_on:
+      db-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  worker:
+    <<: *application
+    environment:
+      <<: *runtime
+      LLM_API_KEY: ""
+    command: ["python", "service_worker.py"]
+    mem_limit: ${SERVICE_WORKER_MEMORY:-3g}
+    depends_on:
+      db-init: {condition: service_completed_successfully}
+  chat-worker:
+    <<: *application
+    environment: *runtime
+    command: ["python", "service_chat_worker.py"]
+    mem_limit: ${SERVICE_CHAT_WORKER_MEMORY:-3g}
+    depends_on:
+      db-init: {condition: service_completed_successfully}
+  web:
+    image: rag-team-service:local
+    build:
+      context: .
+      dockerfile: Dockerfile.service
+      args:
+        INSTALL_DOCLING: ${INSTALL_DOCLING:-0}
+    environment:
+      SERVICE_API_URL: http://api:8000
+      SERVICE_PUBLIC_API_URL: ${SERVICE_PUBLIC_API_URL:-http://localhost:8000}
+    command: ["python", "-m", "streamlit", "run", "service_web.py", "--server.address=0.0.0.0", "--server.port=8502", "--server.enableXsrfProtection=true"]
+    ports: ["127.0.0.1:${SERVICE_WEB_PORT:-8502}:8502"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+    mem_limit: 1g
+  gateway:
+    image: caddy:2-alpine
+    profiles: [public]
+    environment:
+      SERVICE_DOMAIN: ${SERVICE_DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "gateway-data:/data", "gateway-config:/config"]
+    depends_on: [api, web]
+    restart: unless-stopped
+volumes:
+  service-database:
+  service-files:
+  model-cache:
+  gateway-data:
+  gateway-config:

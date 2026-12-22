@@ -1,0 +1,16 @@
+.venv
+.git
+.env
+.env.*
+.service.env*
+.service
+.document_history
+data
+artifacts
+backups
+*.sqlite3*
+__pycache__
+**/__pycache__
+.pytest_cache
+tests
+docs/.sync-verification-*
